@@ -1,0 +1,1736 @@
+{
+  "base": "A_clean_base",
+  "questions_file": "Answerable_Questions.xlsx",
+  "packs": {
+    "baseline": "FY2026 baseline scope",
+    "suppliers": "Supplier matrix",
+    "capability": "Where a category can be made",
+    "taxonomy": "Product taxonomy",
+    "rules": "Sourcing rules",
+    "benchmarks": "Rates behind the other numbers",
+    "scorecard": "Scorecard scale"
+  },
+  "sheets": [
+    {
+      "id": "suppliers",
+      "kind": "node",
+      "pack": null,
+      "title": "Suppliers",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Suppliers",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "column": "Tier",
+        "map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        }
+      },
+      "note": "Tier T1 is a garment supplier, T2 a fabric mill, T3 a yarn supplier, T4 a commodity supplier.",
+      "columns": [
+        "ID",
+        "Name",
+        "Tier",
+        "Founded In",
+        "Business Relationship since",
+        "Active Date",
+        "Ownership"
+      ]
+    },
+    {
+      "id": "facilities",
+      "kind": "node",
+      "pack": null,
+      "title": "Facilities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Facilities",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Facilities follow the supplier id, then that supplier's tier.",
+      "columns": [
+        "ID",
+        "Name",
+        "Country",
+        "Type",
+        "Entity Type",
+        "Sourcing Mode",
+        "Sourcing Location",
+        "Sourcing Office",
+        "Sourcing Lead",
+        "Lead Appointed",
+        "Capacity Threshold",
+        "Engagement",
+        "Supplier ID"
+      ]
+    },
+    {
+      "id": "product-categories",
+      "kind": "node",
+      "pack": null,
+      "title": "Product categories",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Product Categories",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [
+          {
+            "sheet": "facilities",
+            "link": "Supplier ID",
+            "key": "ID"
+          }
+        ],
+        "column": "Facility ID"
+      },
+      "note": "Categories follow the facility, then the supplier's tier.",
+      "columns": [
+        "ID",
+        "Product Category",
+        "Segments",
+        "Facility ID"
+      ]
+    },
+    {
+      "id": "supplier-capabilities",
+      "kind": "node",
+      "pack": null,
+      "title": "Supplier capabilities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Supplier Capabilities",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [
+          {
+            "sheet": "facilities",
+            "link": "Supplier ID",
+            "key": "ID"
+          },
+          {
+            "sheet": "product-categories",
+            "link": "Facility ID",
+            "key": "ID"
+          }
+        ],
+        "column": "Product Category ID"
+      },
+      "note": "Capabilities follow the product category, then the facility and the supplier's tier.",
+      "columns": [
+        "ID",
+        "Product Group",
+        "Product Type",
+        "Product sub-category",
+        "Division",
+        "Segment",
+        "Product Category ID"
+      ]
+    },
+    {
+      "id": "supplier-capacities",
+      "kind": "node",
+      "pack": null,
+      "title": "Supplier capacities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Supplier Capacities",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [
+          {
+            "sheet": "facilities",
+            "link": "Supplier ID",
+            "key": "ID"
+          },
+          {
+            "sheet": "product-categories",
+            "link": "Facility ID",
+            "key": "ID"
+          }
+        ],
+        "column": "Product Category ID"
+      },
+      "note": "Monthly capacity follows the product category, then the facility and the supplier's tier.",
+      "columns": [
+        "ID",
+        "Month",
+        "Total Capacity",
+        "Product Category ID"
+      ]
+    },
+    {
+      "id": "ctx-suppliers",
+      "kind": "context",
+      "pack": "suppliers",
+      "title": "Suppliers",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Suppliers",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The whole supplier matrix, as reference rather than one type's rows.",
+      "columns": [
+        "ID",
+        "Name",
+        "Tier",
+        "Founded In",
+        "Business Relationship since",
+        "Active Date",
+        "Ownership"
+      ]
+    },
+    {
+      "id": "ctx-facilities",
+      "kind": "context",
+      "pack": "suppliers",
+      "title": "Facilities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Facilities",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The whole supplier matrix, as reference rather than one type's rows.",
+      "columns": [
+        "ID",
+        "Name",
+        "Country",
+        "Type",
+        "Entity Type",
+        "Sourcing Mode",
+        "Sourcing Location",
+        "Sourcing Office",
+        "Sourcing Lead",
+        "Lead Appointed",
+        "Capacity Threshold",
+        "Engagement",
+        "Supplier ID"
+      ]
+    },
+    {
+      "id": "ctx-product-categories",
+      "kind": "context",
+      "pack": "suppliers",
+      "title": "Product categories",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Product Categories",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The whole supplier matrix, as reference rather than one type's rows.",
+      "columns": [
+        "ID",
+        "Product Category",
+        "Segments",
+        "Facility ID"
+      ]
+    },
+    {
+      "id": "ctx-capabilities",
+      "kind": "context",
+      "pack": "suppliers",
+      "title": "Supplier capabilities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Supplier Capabilities",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The whole supplier matrix, as reference rather than one type's rows.",
+      "columns": [
+        "ID",
+        "Product Group",
+        "Product Type",
+        "Product sub-category",
+        "Division",
+        "Segment",
+        "Product Category ID"
+      ]
+    },
+    {
+      "id": "ctx-capacities",
+      "kind": "context",
+      "pack": "suppliers",
+      "title": "Supplier capacities",
+      "file": "A_clean_base/02_Supplier_Matrix.xlsx",
+      "sheet": "Supplier Capacities",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The whole supplier matrix, as reference rather than one type's rows.",
+      "columns": [
+        "ID",
+        "Month",
+        "Total Capacity",
+        "Product Category ID"
+      ]
+    },
+    {
+      "id": "cogs-breakdown",
+      "kind": "node",
+      "pack": null,
+      "title": "COGS breakdown",
+      "file": "A_clean_base/01_Baseline_FY2026.xlsx",
+      "sheet": "cogs-breakdown",
+      "header_row": 2,
+      "types": [
+        "FOB",
+        "DDP",
+        "Logistics",
+        "Duties",
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "FOB, logistics, duties, tariffs, and COGS sit on these measures. Style and market are filters, not types.",
+      "columns": [
+        "Client name",
+        "Brand",
+        "Year",
+        "Season",
+        "Market",
+        "Style no",
+        "Style description",
+        "Division",
+        "Seasonality",
+        "Product (Apparel/Footwear/Accessories)",
+        "Product types (knits/wovens)",
+        "ProductCategory",
+        "Product sub-category",
+        "Segment",
+        "Fabric code",
+        "Supplier Facility ID",
+        "Supplier Facility Name",
+        "Supplier (manufacturing) COO",
+        "Total FOB",
+        "Logistics costs",
+        "Duties (product specific)",
+        "Tariffs",
+        "Total COGS",
+        "QTY",
+        "Order creation date",
+        "production lead time",
+        "FOB date",
+        "shipping LT",
+        "DCA date",
+        "Shipment mode",
+        "Port of Departure",
+        "Port of destination",
+        "HS code"
+      ]
+    },
+    {
+      "id": "cost-split-detail",
+      "kind": "node",
+      "pack": null,
+      "title": "Cost split",
+      "file": "A_clean_base/01_Baseline_FY2026.xlsx",
+      "sheet": "cost-split-detail",
+      "header_row": 1,
+      "types": [
+        "FOB",
+        "DDP",
+        "Logistics",
+        "Duties",
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "Per-unit FOB, COGS, logistics, duties, and tariffs. Style is a filter, not a type.",
+      "columns": [
+        "Style no",
+        "Supplier Facility ID",
+        "QTY",
+        "Total FOB per unit",
+        "COGS per unit",
+        "Gap (COGS - FOB)",
+        "Logistics $/unit",
+        "Duties $/unit",
+        "Tariffs $/unit",
+        "Commission $/unit",
+        "SAP load $/unit",
+        "Unallocated $/unit",
+        "Split source",
+        "Allocation rule",
+        "Duty source",
+        "Duty rate looked up (% of FOB)",
+        "Tariff basis",
+        "COGS basis",
+        "Duties rate (% of FOB)",
+        "Tariffs rate (% of FOB)",
+        "Check (parts - gap)"
+      ]
+    },
+    {
+      "id": "baseline-duties",
+      "kind": "node",
+      "pack": null,
+      "title": "Baseline duties and tariffs",
+      "file": "A_clean_base/01_Baseline_FY2026.xlsx",
+      "sheet": "duties and tariff table",
+      "header_row": 2,
+      "types": [
+        "Duties",
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "Duty and tariff rates on the baseline. The same sheet holds the HS-code map beside the rates.",
+      "columns": [
+        "COO country",
+        "Destination country",
+        "Product type",
+        "Composition",
+        "Product category",
+        "Product sub-category",
+        "Duties %",
+        "Tariff %",
+        "Total Duties and Tariff %",
+        "",
+        "Product type",
+        "Composition",
+        "Product category",
+        "Product sub-category",
+        "Gender",
+        "HS code",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Country",
+        "Destination country",
+        "Preferential scheme",
+        "Note"
+      ]
+    },
+    {
+      "id": "baseline-metadata",
+      "kind": "context",
+      "pack": "baseline",
+      "title": "Baseline scope",
+      "file": "A_clean_base/01_Baseline_FY2026.xlsx",
+      "sheet": "baseline-metadata",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Period, brand, market, and the baseline totals. Not a property of one type.",
+      "columns": [
+        "Baseline",
+        "Scope",
+        "Period",
+        "Brand",
+        "Market",
+        "Upload date",
+        "Lines",
+        "Units",
+        "Total FOB $",
+        "Total COGS $"
+      ]
+    },
+    {
+      "id": "component-basis",
+      "kind": "context",
+      "pack": "baseline",
+      "title": "Component basis",
+      "file": "A_clean_base/01_Baseline_FY2026.xlsx",
+      "sheet": "component-basis",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Which cost components are measured and which are estimated.",
+      "columns": [
+        "Component",
+        "Basis",
+        "Source",
+        "Benchmark used",
+        "Estimated from benchmark?"
+      ]
+    },
+    {
+      "id": "capability",
+      "kind": "context",
+      "pack": "capability",
+      "title": "Capability by category",
+      "file": "A_clean_base/03_Capability_Matrix.xlsx",
+      "sheet": "Capability matrix",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Where a product category can be made.",
+      "columns": [
+        "Product Category",
+        "New Country"
+      ]
+    },
+    {
+      "id": "capability-l4-all",
+      "kind": "context",
+      "pack": "capability",
+      "title": "Capability, all markets",
+      "file": "A_clean_base/04_Capability_Matrix_L4.xlsx",
+      "sheet": "All markets",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Category, sub-category, and division by country.",
+      "columns": [
+        "Product Category",
+        "Product Sub-category",
+        "Division",
+        "New Country"
+      ]
+    },
+    {
+      "id": "capability-l4-us",
+      "kind": "context",
+      "pack": "capability",
+      "title": "Capability, US market",
+      "file": "A_clean_base/04_Capability_Matrix_L4.xlsx",
+      "sheet": "US market",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The same capability tree for the US market.",
+      "columns": [
+        "Product Category",
+        "Product Sub-category",
+        "Division",
+        "New Country"
+      ]
+    },
+    {
+      "id": "taxonomy",
+      "kind": "context",
+      "pack": "taxonomy",
+      "title": "Product taxonomy",
+      "file": "A_clean_base/07_Product_Taxonomy.xlsx",
+      "sheet": "Product taxonomy",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "The category tree the material and product types name.",
+      "columns": [
+        "Product Category",
+        "Product Sub-category",
+        "Product Type",
+        "Division"
+      ]
+    },
+    {
+      "id": "rules",
+      "kind": "context",
+      "pack": "rules",
+      "title": "Sourcing rules",
+      "file": "A_clean_base/10_Rule_Book.xlsx",
+      "sheet": "Rules",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Thresholds and owners. Not a property of one type.",
+      "columns": [
+        "Rule ID",
+        "Rule name",
+        "Metric",
+        "Scope",
+        "Threshold",
+        "Operator",
+        "Severity",
+        "Owner"
+      ]
+    },
+    {
+      "id": "exceptions",
+      "kind": "context",
+      "pack": "rules",
+      "title": "Rule exceptions",
+      "file": "A_clean_base/10_Rule_Book.xlsx",
+      "sheet": "Exceptions",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Approved exceptions to the sourcing rules.",
+      "columns": [
+        "Exception ID",
+        "Rule ID",
+        "Supplier",
+        "Scope (category or country)",
+        "Approved by",
+        "Reason",
+        "Valid from",
+        "Valid to"
+      ]
+    },
+    {
+      "id": "duty-benchmarks",
+      "kind": "node",
+      "pack": null,
+      "title": "Duty benchmarks",
+      "file": "A_clean_base/05_Duty_Benchmarks.xlsx",
+      "sheet": "Duty Benchmarks",
+      "header_row": 1,
+      "types": [
+        "Duties"
+      ],
+      "filter": null,
+      "note": "Duty rate by country, category, and fabric content.",
+      "columns": [
+        "Country",
+        "Country Code",
+        "Product Category",
+        "Product Sub-category",
+        "Division",
+        "Fabric Content",
+        "Valid From",
+        "Valid To",
+        "Duty Rate"
+      ]
+    },
+    {
+      "id": "duty-match",
+      "kind": "node",
+      "pack": null,
+      "title": "Duty match",
+      "file": "A_clean_base/05_Duty_Benchmarks.xlsx",
+      "sheet": "Duty Match",
+      "header_row": 1,
+      "types": [
+        "Duties"
+      ],
+      "filter": null,
+      "note": "Which HS code the duty rate was taken from.",
+      "columns": [
+        "Country",
+        "Product Category",
+        "Product Sub-category",
+        "Primary HS",
+        "Alternate HS",
+        "Match type",
+        "Duty rate applied",
+        "Duty rate if alternate used",
+        "Selection rule"
+      ]
+    },
+    {
+      "id": "duty-version",
+      "kind": "context",
+      "pack": "benchmarks",
+      "title": "Duty benchmark version",
+      "file": "A_clean_base/05_Duty_Benchmarks.xlsx",
+      "sheet": "VERSION",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Which duty-benchmark case this folder is.",
+      "columns": [
+        "Duty Benchmarks",
+        "Weave Apparel synthetic"
+      ]
+    },
+    {
+      "id": "bench-tariffs",
+      "kind": "node",
+      "pack": null,
+      "title": "Tariff rates",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "tariffs",
+      "header_row": 1,
+      "types": [
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "Tariff percent by sourcing and destination country.",
+      "columns": [
+        "Sourcing country",
+        "Destination country",
+        "%",
+        "Year",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "bench-duties-table",
+      "kind": "node",
+      "pack": null,
+      "title": "Duties and tariffs",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "duties and tariff table",
+      "header_row": 2,
+      "types": [
+        "Duties",
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "Duty and tariff percents, with the HS-code map beside them.",
+      "columns": [
+        "COO country",
+        "Destination country",
+        "Product type",
+        "Composition",
+        "Product category",
+        "Product sub-category",
+        "Duties %",
+        "Tariff %",
+        "Total Duties and Tariff %",
+        "",
+        "Product type",
+        "Composition",
+        "Product category",
+        "Product sub-category",
+        "Gender",
+        "HS code",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Country",
+        "Destination country",
+        "Preferential scheme",
+        "Note"
+      ]
+    },
+    {
+      "id": "bench-dutties",
+      "kind": "node",
+      "pack": null,
+      "title": "Duty rates",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "dutties",
+      "header_row": 1,
+      "types": [
+        "Duties"
+      ],
+      "filter": null,
+      "note": "Duty rate by country and category. The sheet name is spelled dutties in the workbook.",
+      "columns": [
+        "Country",
+        "Product category",
+        "Product sub-category",
+        "Division",
+        "Fabric content",
+        "Valid from",
+        "Valid to",
+        "Duties",
+        "Active?"
+      ]
+    },
+    {
+      "id": "tariff-benchmarks",
+      "kind": "node",
+      "pack": null,
+      "title": "Tariff benchmarks",
+      "file": "A_clean_base/09_Tariff_Benchmarks.xlsx",
+      "sheet": "Tariff Benchmarks",
+      "header_row": 1,
+      "types": [
+        "Tariffs"
+      ],
+      "filter": null,
+      "note": "Tariff percent by country pair and year.",
+      "columns": [
+        "Sourcing Country",
+        "Destination Country",
+        "Tariff (%)",
+        "Benchmark Year",
+        "Valid From",
+        "Valid To",
+        "Is Active"
+      ]
+    },
+    {
+      "id": "client-duty",
+      "kind": "node",
+      "pack": null,
+      "title": "Client duty",
+      "file": "A_clean_base/11_Client_Duty_Data.xlsx",
+      "sheet": "Client duty",
+      "header_row": 1,
+      "types": [
+        "Duties"
+      ],
+      "filter": null,
+      "note": "The client's own duty rate by country and category.",
+      "columns": [
+        "Country",
+        "Product Category",
+        "Product Sub-category",
+        "Client duty rate %",
+        "Source",
+        "Year",
+        "Client note"
+      ]
+    },
+    {
+      "id": "wages",
+      "kind": "node",
+      "pack": null,
+      "title": "Wages",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "wages",
+      "header_row": 1,
+      "types": [
+        "Wages"
+      ],
+      "filter": null,
+      "note": "Monthly wage by country.",
+      "columns": [
+        "Country",
+        "Wage",
+        "Convert to USD",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "efficiency",
+      "kind": "node",
+      "pack": null,
+      "title": "Efficiency",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "efficiency",
+      "header_row": 1,
+      "types": [
+        "LabourCost"
+      ],
+      "filter": null,
+      "note": "Line efficiency by country, behind labour cost.",
+      "columns": [
+        "Country",
+        "Efficiency",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "bench-logistics",
+      "kind": "node",
+      "pack": null,
+      "title": "Logistics percent",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "logistics",
+      "header_row": 1,
+      "types": [
+        "Logistics"
+      ],
+      "filter": null,
+      "note": "Logistics as a percent of FOB, by country and mode.",
+      "columns": [
+        "Country",
+        "Mode",
+        "Logistics % of FOB",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "fob-breakdown",
+      "kind": "node",
+      "pack": null,
+      "title": "FOB composition",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "fob-breakdown",
+      "header_row": 2,
+      "types": [
+        "FabricCost",
+        "LabourCost",
+        "FOB"
+      ],
+      "filter": null,
+      "note": "Fabric, trims, CM, and other shares of FOB. Fabric share is fabric cost, CM share is labour cost.",
+      "columns": [
+        "Division (TBC)",
+        "Product types (knits/wovens)",
+        "ProductCategory",
+        "Product sub-category",
+        "Garment COO",
+        "Fabric cost %",
+        "Trims %",
+        "CM %",
+        "Others %"
+      ]
+    },
+    {
+      "id": "inflation",
+      "kind": "context",
+      "pack": "benchmarks",
+      "title": "Inflation",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "inflation",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Inflation rates that qualify the other benchmarks. Not a type.",
+      "columns": [
+        "Country",
+        "Inflation %",
+        "Year",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "fx",
+      "kind": "context",
+      "pack": "benchmarks",
+      "title": "FX",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "fx",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Local currency per USD. Qualifies wage and price figures. Not a type.",
+      "columns": [
+        "Country",
+        "Currency",
+        "Local per USD",
+        "Year",
+        "Valid from",
+        "Valid to",
+        "Active?"
+      ]
+    },
+    {
+      "id": "benchmark-metadata",
+      "kind": "context",
+      "pack": "benchmarks",
+      "title": "Benchmark metadata",
+      "file": "A_clean_base/06_Benchmarks_Efficiency_Wages.xlsx",
+      "sheet": "benchmark-metadata",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Source and year for each benchmark sheet.",
+      "columns": [
+        "Benchmark",
+        "Sheet",
+        "Source type",
+        "Source description",
+        "Reference year",
+        "Last updated",
+        "Refresh cadence",
+        "Used for"
+      ]
+    },
+    {
+      "id": "fob-active",
+      "kind": "node",
+      "pack": null,
+      "title": "FOB split, Active",
+      "file": "A_clean_base/08_FOB_CMT_Weave_Active.xlsx",
+      "sheet": "Sheet1",
+      "header_row": 1,
+      "types": [
+        "FabricCost",
+        "LabourCost",
+        "FOB"
+      ],
+      "filter": null,
+      "note": "Fabric percent is fabric cost, CMT percent is labour cost, and the row is the FOB split.",
+      "columns": [
+        "Product Type",
+        "Product Category",
+        "Product Segmentation",
+        "Fabric Composition",
+        "Fabric %",
+        "CMT %"
+      ]
+    },
+    {
+      "id": "fob-core",
+      "kind": "node",
+      "pack": null,
+      "title": "FOB split, Core",
+      "file": "A_clean_base/08_FOB_CMT_Weave_Core.xlsx",
+      "sheet": "Sheet1",
+      "header_row": 1,
+      "types": [
+        "FabricCost",
+        "LabourCost",
+        "FOB"
+      ],
+      "filter": null,
+      "note": "Fabric percent is fabric cost, CMT percent is labour cost, and the row is the FOB split.",
+      "columns": [
+        "Product Type",
+        "Product Category",
+        "Product Segmentation",
+        "Fabric Composition",
+        "Fabric %",
+        "CMT %"
+      ]
+    },
+    {
+      "id": "fob-denim-co",
+      "kind": "node",
+      "pack": null,
+      "title": "FOB split, Denim Co",
+      "file": "A_clean_base/08_FOB_CMT_Weave_Denim_Co.xlsx",
+      "sheet": "Sheet1",
+      "header_row": 1,
+      "types": [
+        "FabricCost",
+        "LabourCost",
+        "FOB"
+      ],
+      "filter": null,
+      "note": "Fabric percent is fabric cost, CMT percent is labour cost, and the row is the FOB split.",
+      "columns": [
+        "Product Type",
+        "Product Category",
+        "Product Segmentation",
+        "Fabric Composition",
+        "Fabric %",
+        "CMT %"
+      ]
+    },
+    {
+      "id": "sc-quality",
+      "kind": "node",
+      "pack": null,
+      "title": "Sheet2",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Quality.xlsx",
+      "sheet": "Sheet2",
+      "header_row": 1,
+      "types": [
+        "Quality",
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Quality scores for the supplier. The whole sheet also sits behind Quality.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Region",
+        "COO",
+        "Factory ID",
+        "Factory Names",
+        "Supplier ID",
+        "Supplier Name",
+        "Total Qty",
+        "VQA Master Status",
+        "# of VQA",
+        "Factory Level",
+        "RFT Inspection - Actual",
+        "VQA Performance - Actual",
+        "OSE - Actual",
+        "RFT Testing - Actual",
+        "RFT PPS - Actual",
+        "Digital RFT - Actual",
+        "RFT Inspection",
+        "VQA Performance",
+        "OSE",
+        "RFT Testing",
+        "RFT PPS",
+        "Digital RFT",
+        "Quality total Score"
+      ]
+    },
+    {
+      "id": "sc-lead",
+      "kind": "node",
+      "pack": null,
+      "title": "Lead Time SES Template",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_LeadTime.xlsx",
+      "sheet": "Lead Time SES Template",
+      "header_row": 1,
+      "types": [
+        "ProductLeadTime",
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Lead-time KPI for the supplier. The whole sheet also sits behind ProductLeadTime.",
+      "columns": [
+        "Key",
+        "Fiscal Qrtr and Year",
+        "Supplier Name",
+        "Supplier ID",
+        "Factory Names",
+        "Factory ID",
+        "COO",
+        "PLT vs LY %",
+        "Lead Time KPI"
+      ]
+    },
+    {
+      "id": "sc-logistics",
+      "kind": "node",
+      "pack": null,
+      "title": "Logistics",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Logistics.xlsx",
+      "sheet": "Logistics",
+      "header_row": 1,
+      "types": [
+        "Logistics",
+        "ShippingLeadTime",
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Booking and document timeliness. Behind Logistics, ShippingLeadTime, and the supplier.",
+      "columns": [
+        "Key",
+        "Fiscal Qrtr and Year",
+        "Supplier Name",
+        "Supplier ID",
+        "Factory Names",
+        "Factory ID",
+        "COO",
+        "BOOKING TIMELINESS",
+        "DOCUMENT SUBMISSION TIMELINESS",
+        "REMARKS"
+      ]
+    },
+    {
+      "id": "sc-price",
+      "kind": "node",
+      "pack": null,
+      "title": "Price SES Template",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Price.xlsx",
+      "sheet": "Price SES Template",
+      "header_row": 1,
+      "types": [
+        "FOB",
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Price KPI for the supplier. Behind FOB and the supplier.",
+      "columns": [
+        "Key",
+        "Fiscal Qrtr and Year",
+        "Supplier Name",
+        "Supplier ID",
+        "Factory Names",
+        "Factory ID",
+        "COO",
+        "AUC % to LY (Factory)",
+        "Like for Like AUC % to LY (Factory)",
+        "AUC KPI",
+        "L4L KPI",
+        "Overall Price KPI"
+      ]
+    },
+    {
+      "id": "sc-otd",
+      "kind": "node",
+      "pack": null,
+      "title": "Sheet1",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_OTD.xlsx",
+      "sheet": "Sheet1",
+      "header_row": 1,
+      "types": [
+        "SupplyContinuity",
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "On-time delivery for the supplier. Behind SupplyContinuity and the supplier.",
+      "columns": [
+        "Key",
+        "Fiscal Qrtr and Year",
+        "Supplier Segmentation",
+        "Corp Group ID",
+        "Corp Group Name",
+        "Supplier Name",
+        "Supplier ID",
+        "APP/ ACC/ FTW/ HM",
+        "Team",
+        "Factory Names",
+        "Factory ID",
+        "COO",
+        "Material Group",
+        "Shipped Unit",
+        "Shipped Amt",
+        "Total Ordered Units",
+        "On-time Units",
+        "Delay Units",
+        "On-Time Delivery",
+        "SMS OTP",
+        "CAM",
+        "Corp Key",
+        "Check",
+        "Remarks"
+      ]
+    },
+    {
+      "id": "sc-overall-supplier",
+      "kind": "node",
+      "pack": null,
+      "title": "Supplier overall",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Overall.xlsx",
+      "sheet": "Supplier overall",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Overall score stays on the supplier, not on a measure.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Half",
+        "Supplier ID",
+        "Supplier Name",
+        "Supplier Tag",
+        "Overall Score",
+        "Performance bucket",
+        "KPIs available (min across facilities)",
+        "KPIs missing",
+        "Weights redistributed",
+        "Previous quarter score",
+        "Change vs previous quarter",
+        "Data load date",
+        "Guideline version"
+      ]
+    },
+    {
+      "id": "sc-overall-facility",
+      "kind": "node",
+      "pack": null,
+      "title": "Facility overall",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Overall.xlsx",
+      "sheet": "Facility overall",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Facility overall score stays on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Supplier ID",
+        "Factory ID",
+        "Factory Names",
+        "COO",
+        "Facility weight",
+        "Facility overall score",
+        "KPIs available",
+        "KPIs missing"
+      ]
+    },
+    {
+      "id": "sc-kpi-scores",
+      "kind": "node",
+      "pack": null,
+      "title": "KPI scores",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Overall.xlsx",
+      "sheet": "KPI scores",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Per-KPI scores that roll into the supplier overall. They stay on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Supplier ID",
+        "Factory ID",
+        "Factory Names",
+        "KPI",
+        "Raw value",
+        "Score (0-10)",
+        "Weight %",
+        "Source scorecard"
+      ]
+    },
+    {
+      "id": "sc-soft",
+      "kind": "node",
+      "pack": null,
+      "title": "Sheet1",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_SoftKPI.xlsx",
+      "sheet": "Sheet1",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Soft KPI stays on the supplier.",
+      "columns": [
+        "Key",
+        "Fiscal Qrtr and Year",
+        "Corp Group ID",
+        "Corp Group Name",
+        "Supplier ID",
+        "Supplier Name",
+        "APP/ ACC/ FTW/HM",
+        "Team",
+        "Factory ID",
+        "Factory Names",
+        "Does Supplier proactively & timely enter capacities on O9 & edit as needed to maintain correct capacity offer at all times?",
+        "Can supplier flex capacities upwards/downwards (+/-20% monthly) in line with changing needs of RL?",
+        "PD: Does supplier have sufficient expertise and sample room capacity to deliver proto samples within expected timeline in right quality?",
+        "PD & Capability : Can supplier handle multi capability & complexity products & genders with right design interpretation?",
+        "R&D : Does supplier have strong R&D to develop new materials or techniques within expected timelines?",
+        "PD & Capability - Capacity Management",
+        "Fully transparent & Proactive about potential problems & finding solutions. Collaborates effectively & timely including participating in projects.",
+        "Partnership/Flexibility",
+        "Check",
+        "Remarks"
+      ]
+    },
+    {
+      "id": "sc-sust",
+      "kind": "node",
+      "pack": null,
+      "title": "Direct facilities",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Sustainability.xlsx",
+      "sheet": "Direct facilities",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Sustainability stays on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Supplier Segmentation",
+        "Supplier Name",
+        "Supplier ID",
+        "Factory Name",
+        "Factory ID",
+        "Category",
+        "MAIN CAT",
+        "Country",
+        "Supplier Status",
+        "Factory Status",
+        "VMS STATUS",
+        "Factory ID+ Supplier ID",
+        "ZDHC ID",
+        "HIGG ID",
+        "Wastewater testing date",
+        "VFEM 2024 module",
+        "HIGG FEM 2024 STATUS as of reporting date",
+        "FDM 2024 Verification Completed",
+        "FDM 2025 Q1",
+        "FDM 2025 Q2",
+        "WET/ CHEM PROCESS",
+        "Energy",
+        "Carbon Reduction",
+        "Water Stewardship",
+        "Waste Management",
+        "Sustainable Chemicals Management",
+        "Sustainability Total (13.6%)",
+        "Red Rating?",
+        "Number of Red Ratings",
+        "Subcon found in this Quarter",
+        "Code"
+      ]
+    },
+    {
+      "id": "sc-digital",
+      "kind": "node",
+      "pack": null,
+      "title": "Digital",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Digital.xlsx",
+      "sheet": "Digital",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier id"
+      },
+      "note": "Digital RFT stays on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "COO",
+        "Supplier id",
+        "Supplier Name",
+        "Factory ID",
+        "Factory Name",
+        "Digital RFT %",
+        "REMARKS"
+      ]
+    },
+    {
+      "id": "sc-tnt",
+      "kind": "node",
+      "pack": null,
+      "title": "Sheet2",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_TNT.xlsx",
+      "sheet": "Sheet2",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Transparency and traceability stay on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Supplier ID",
+        "Supplier Name",
+        "Product Category",
+        "Did supplier start TNT Process (Yes/ No)",
+        "Transparency *Value chain Visiblity*",
+        "Traceability *Chain of Custody*",
+        "Total Score",
+        "Region",
+        "COO"
+      ]
+    },
+    {
+      "id": "sc-gcitz",
+      "kind": "node",
+      "pack": null,
+      "title": "GCitz Factory Score",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_GCitz_Master.xlsx",
+      "sheet": "GCitz Factory Score",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "GCitz stays on the supplier.",
+      "columns": [
+        "Fiscal Qrtr and Year",
+        "Corporate Group",
+        "Corporate Group ID",
+        "Corporate Group Country",
+        "Corp Group VMS Status",
+        "Supplier Name",
+        "Supplier ID",
+        "Supplier country",
+        "Supplier VMS Status",
+        "Factory Name",
+        "Factory ID",
+        "Factory Country",
+        "Factory VMS Status",
+        "Product Category",
+        "Total G Citz Score",
+        "G-Citz SCALE - Factory",
+        "G-Citz SCALE - Factory Score (45%)",
+        "Gcitz Scale Total Score (50%)",
+        "Does worker receive their wage through digital payment?",
+        "Digital Wage Management Score (20%)",
+        "Worker Well-Being Program (20%)",
+        "What grievance channels are available in the factory for the workers?",
+        "(Y/N, Y-Y =10%, N =0% )Grievance management procedures",
+        "Total Grievance Management Score 10%",
+        "Subcon found in this Quarter",
+        "Code"
+      ]
+    },
+    {
+      "id": "sc-actions",
+      "kind": "node",
+      "pack": null,
+      "title": "Corrective actions",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Corrective_Actions.xlsx",
+      "sheet": "Corrective actions",
+      "header_row": 1,
+      "types": [
+        "GarmentSupplier",
+        "FabricMill",
+        "YarnSupplier",
+        "CommoditySupplier"
+      ],
+      "filter": {
+        "tier_sheet": "suppliers",
+        "tier_column": "Tier",
+        "tier_key": "ID",
+        "tier_map": {
+          "T1": "GarmentSupplier",
+          "T2": "FabricMill",
+          "T3": "YarnSupplier",
+          "T4": "CommoditySupplier"
+        },
+        "via": [],
+        "column": "Supplier ID"
+      },
+      "note": "Corrective actions stay on the supplier that owns them.",
+      "columns": [
+        "Action ID",
+        "Quarter raised",
+        "Supplier ID",
+        "Supplier Name",
+        "Factory ID",
+        "KPI",
+        "Score",
+        "Action promised",
+        "Due date",
+        "Status",
+        "Completed date"
+      ]
+    },
+    {
+      "id": "sc-guideline",
+      "kind": "context",
+      "pack": "scorecard",
+      "title": "Scorecard guideline",
+      "file": "A_clean_base/scorecards/Weave_Scorecard_Overall.xlsx",
+      "sheet": "Guideline",
+      "header_row": 1,
+      "types": [],
+      "filter": null,
+      "note": "Weights and scales for the scorecard. Not a supplier's score.",
+      "columns": [
+        "KPI",
+        "Weight %",
+        "Scale",
+        "Score mapping",
+        "NA allowed",
+        "NA condition",
+        "Owning function",
+        "Source scorecard"
+      ]
+    }
+  ]
+}

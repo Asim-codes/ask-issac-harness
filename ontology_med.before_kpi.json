@@ -1,0 +1,2088 @@
+{
+  "meta": {
+    "name": "Ask ISSAC — Ontology Med (cost + spine neighborhood)",
+    "version": "med-v1 (cost neighborhood + supplychain + supplier + material + product)",
+    "timestamp": "20260929_1618",
+    "author_context": "Aravind Nambiar, Director of Digital, Weave",
+    "lineage": {
+      "derived_from": "ontology-active/ontology_small.json",
+      "purpose": "Locked med slice: cost drivers/parameters/KPIs plus supply-chain spine, suppliers, materials, and product meronomy. No geography."
+    },
+    "scope": {
+      "release": "Med subgraph for cost neighborhood + spine",
+      "includes": [
+        "cost_driver / cost_parameter / kpi+cost_kpi neighborhood",
+        "acute_disruption event classes (C1–C10) impacting existing nodes",
+        "lead_time_kpi (ProductLeadTime, ShippingLeadTime) and capacity_kpi (UsableCapacity)",
+        "supplychain tier spine (T0–T4) with T0 supplies_to Market",
+        "organization (Market only)",
+        "supplier neighborhood",
+        "material transform (Commodity→Yarn→Fabric→Garment)",
+        "product meronomy (SKU→Style→ProductType→ProductCategory)"
+      ],
+      "excludes": [
+        "geography (no Country/State/Location; no located_in)",
+        "procures_from supplier-to-supplier edges",
+        "order/logistics transactional objects",
+        "trade/risk",
+        "Brand as a separate entity (alias on T0 only)"
+      ]
+    },
+    "blueprint_principles": [
+      "Build around decisions, not data sources — every object exists to support a decision an agent will make.",
+      "Taxonomy classifies; ontology operationalizes — taxonomy = controlled vocabulary, ontology = behavioural model with links + actions.",
+      "Canonical kernel + customer extensions — never bend the kernel to fit a customer; add an extension pack instead.",
+      "Preserve the customer's language via Source-System Mapping + Taxonomy Crosswalk (canonical_id ↔ customer_label).",
+      "Every agent action requires provenance — Mission, Task, Event, Artifact, Receipt are first-class objects.",
+      "Ontology must be temporal — every object carries valid_from / valid_to / as_of_date."
+    ],
+    "ontology_stack_6_layers": [
+      {
+        "layer": "L1 Taxonomy Registry",
+        "purpose": "Controlled vocabularies for products, suppliers, materials, risks, actions. Enumerations and crosswalks live here, not in the graph."
+      },
+      {
+        "layer": "L2 Ontology Registry",
+        "purpose": "Object-type definitions, link-type definitions, function signatures, action signatures. The schema of the graph."
+      },
+      {
+        "layer": "L3 Identity Graph",
+        "purpose": "canonical_id ↔ source_system + source_record_id mapping. Resolves the same supplier/material/style across ERP, PLM, TMS, customer files."
+      },
+      {
+        "layer": "L4 Customer Knowledge Graph",
+        "purpose": "Live instance graph of objects + links populated from customer data sources. Carries valid_from/valid_to and as_of_date."
+      },
+      {
+        "layer": "L5 Scenario & Decision Graph",
+        "purpose": "Signal → RiskEvent → Exposure → Scenario → ImpactResult → MitigationOption → Recommendation → Decision → Action → Receipt."
+      },
+      {
+        "layer": "L6 Agent Orchestration",
+        "purpose": "Missions, Tasks, Events, Artifacts, Receipts. Typed agents run typed tools against the graph; every action emits a Receipt."
+      }
+    ],
+    "extension_model": [
+      {
+        "name": "Weave Canonical Kernel",
+        "what": "Object families, links, taxonomies, functions, actions that are stable across all customers and industries."
+      },
+      {
+        "name": "Industry Pack",
+        "what": "Industry-specific extensions (e.g., apparel-and-soft-goods sourcing, hardlines, food). Adds object subtypes, taxonomy values, functions."
+      },
+      {
+        "name": "Product Archetype Pack",
+        "what": "Archetype-level extensions (e.g., a vertically-integrated brand vs a brand-licensee model). Adds links and constraints."
+      },
+      {
+        "name": "Customer Extension",
+        "what": "Customer-specific objects, taxonomies, calendar, KPIs. Never modifies the kernel."
+      },
+      {
+        "name": "Source-System Mapping",
+        "what": "Per-customer connector mappings — ERP table → canonical object, PLM field → canonical attribute, TMS event → canonical link."
+      },
+      {
+        "name": "Taxonomy Crosswalk",
+        "what": "canonical_taxonomy_id ↔ customer_taxonomy_label with mapping_confidence, mapping_method, mapping_owner, valid_from, valid_to."
+      }
+    ],
+    "askissac_modes": [
+      {
+        "mode": "Assist",
+        "purpose": "Quick answers grounded in the graph. Read-only, low-latency."
+      },
+      {
+        "mode": "Investigate",
+        "purpose": "Spawns a Mission with Tasks, Events, Artifacts, Receipts. Use for risk events and scenario work."
+      },
+      {
+        "mode": "Operate",
+        "purpose": "Continuously monitors signals; auto-creates Missions when thresholds are breached."
+      }
+    ],
+    "diagrams": {
+      "cost_network": "output/cost_network_20260507_1753.png",
+      "ontology_entities_v3": "output/ontology_entities_20260507_1802.png",
+      "ontology_v4": "output/ontology_v4_20260508_1510.png  (banded by 6-layer stack + decision swimlane + MVP slice)"
+    },
+    "out_of_scope_brand_examples": "v4 deliberately uses generic placeholders (CountryX, ProductCatA, BrandY) and avoids any apparel/retail brand names. Customer-specific examples live in the Customer Extension pack, not in the canonical kernel."
+  },
+  "entities": [
+    {
+      "id": "Wages",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Wage rates and labour-price pressure that drive LabourCost at garment and mill tiers.",
+      "mvcp": "MVCP1",
+      "key": "wages_id",
+      "attributes": [
+        "wages_id",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "Utilities",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Utility inputs consumed by process operations; specialised by electricity, water, chemicals, and energy.",
+      "mvcp": "MVCP1",
+      "key": "utilities_id",
+      "attributes": [
+        "utilities_id",
+        "unit"
+      ]
+    },
+    {
+      "id": "LabourCost",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Direct labour cost (wages, SMV×CPM, tier manufacturing labour). Rolls into FOB and FabricCost.",
+      "mvcp": "MVCP1",
+      "key": "labour_cost_id",
+      "attributes": [
+        "labour_cost_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "ProcessingCost",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Conversion and processing cost (dyeing, finishing, spinning, CMT operations beyond the raw labour rate). Rolls into FOB, FabricCost, YarnCost, and CommodityCost.",
+      "mvcp": "MVCP1",
+      "key": "processing_cost_id",
+      "attributes": [
+        "processing_cost_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "Oil",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Crude oil price driver. Moves Brent and WTI benchmarks and logistics cost.",
+      "mvcp": "MVCP1",
+      "key": "oil_id",
+      "attributes": [
+        "oil_id",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "OilDerivatives",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Petroleum-derived feedstock (polyester, nylon, elastane chain) that moves the commodity index.",
+      "mvcp": "MVCP1",
+      "key": "oil_derivatives_id",
+      "attributes": [
+        "oil_derivatives_id",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "CottonFibre",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Natural cotton/fibre cost driver that moves the commodity index.",
+      "mvcp": "MVCP1",
+      "key": "cotton_fibre_id",
+      "attributes": [
+        "cotton_fibre_id",
+        "grade",
+        "unit"
+      ]
+    },
+    {
+      "id": "CommodityIndex",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Synthetic-feedstock or commodity index (Brent, WTI, cotton spot/futures) that prices CommodityCost.",
+      "mvcp": "MVCP1",
+      "key": "index_id",
+      "attributes": [
+        "index_id",
+        "name",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "SyntheticFibres",
+      "group": "cost_driver",
+      "groups": [
+        "cost_driver"
+      ],
+      "description": "Man-made fibres derived from oil derivatives; also a commodity type in the material transform.",
+      "mvcp": "MVCP1",
+      "key": "synthetic_fibres_id",
+      "aliases": [
+        "Polyester",
+        "Nylon",
+        "Elastane"
+      ],
+      "attributes": [
+        "synthetic_fibres_id",
+        "fibre_type",
+        "unit"
+      ]
+    },
+    {
+      "id": "Electricity",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "Electrical power consumed in tier and facility operations.",
+      "mvcp": "MVCP1",
+      "key": "electricity_id",
+      "attributes": [
+        "electricity_id",
+        "unit"
+      ]
+    },
+    {
+      "id": "Water",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "Water consumed in processing, dyeing, finishing, and facility operations.",
+      "mvcp": "MVCP1",
+      "key": "water_id",
+      "attributes": [
+        "water_id",
+        "unit"
+      ]
+    },
+    {
+      "id": "Chemicals",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "Process chemicals (dyes, auxiliaries, finishing agents) consumed in conversion.",
+      "mvcp": "MVCP1",
+      "key": "chemicals_id",
+      "attributes": [
+        "chemicals_id",
+        "unit"
+      ]
+    },
+    {
+      "id": "Energy",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "General energy input (fuel, steam, thermal) supporting production processes.",
+      "mvcp": "MVCP1",
+      "key": "energy_id",
+      "attributes": [
+        "energy_id",
+        "unit"
+      ]
+    },
+    {
+      "id": "Brent",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "Brent crude reference price parameter for oil-derivative feedstock.",
+      "mvcp": "MVCP1",
+      "key": "brent_id",
+      "attributes": [
+        "brent_id",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "WTI",
+      "group": "cost_parameter",
+      "groups": [
+        "cost_parameter"
+      ],
+      "description": "WTI crude reference price parameter for oil-derivative feedstock.",
+      "mvcp": "MVCP1",
+      "key": "wti_id",
+      "attributes": [
+        "wti_id",
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "Tariffs",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Country-pair tariff overlay on landed DDP cost.",
+      "mvcp": "MVCP1",
+      "key": "tariffs_id",
+      "attributes": [
+        "tariffs_id",
+        "origin_country",
+        "destination_country",
+        "rate_pct"
+      ]
+    },
+    {
+      "id": "Duties",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Duty keyed by HS code, origin, and destination; product-specific add-on to DDP.",
+      "mvcp": "MVCP1",
+      "key": "duties_id",
+      "attributes": [
+        "duties_id",
+        "hs_code",
+        "origin_country",
+        "destination_country",
+        "rate_pct"
+      ]
+    },
+    {
+      "id": "Logistics",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "International and local freight, handling, and commission that add to DDP.",
+      "mvcp": "MVCP1",
+      "key": "logistics_id",
+      "attributes": [
+        "logistics_id",
+        "mode",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "DDP",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Delivered-duty-paid / destination cost rollup (FOB + tariffs + duties + logistics). T0 maps_to DDP; Brand is an alias on T0, not a maps_to target.",
+      "mvcp": "MVCP1",
+      "key": "ddp_id",
+      "aliases": [
+        "COGS",
+        "DDP COGS"
+      ],
+      "attributes": [
+        "ddp_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "FOB",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Free-on-board cost computed from the T1 sub-tree (CMT + materials + labour + processing). Alias Landed Cost in this slice.",
+      "mvcp": "MVCP1",
+      "key": "fob_id",
+      "aliases": [
+        "Landed Cost"
+      ],
+      "attributes": [
+        "fob_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "FabricCost",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Fabric-tier cost rollup; T2 maps_to FabricCost. Child of FOB.",
+      "mvcp": "MVCP1",
+      "key": "fabric_cost_id",
+      "attributes": [
+        "fabric_cost_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "YarnCost",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Yarn-tier cost rollup; T3 maps_to YarnCost. Child of FabricCost.",
+      "mvcp": "MVCP1",
+      "key": "yarn_cost_id",
+      "attributes": [
+        "yarn_cost_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "CommodityCost",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "cost_kpi"
+      ],
+      "description": "Commodity/raw-material cost rollup; T4 maps_to CommodityCost. Child of YarnCost.",
+      "mvcp": "MVCP1",
+      "key": "commodity_cost_id",
+      "attributes": [
+        "commodity_cost_id",
+        "value",
+        "currency"
+      ]
+    },
+    {
+      "id": "T0",
+      "group": "supplychain",
+      "groups": [
+        "supplychain"
+      ],
+      "description": "Brand tier (T0) — downstream spine anchor. Brand is an alias of T0; T0 supplies_to Market and maps_to DDP (not Market).",
+      "mvcp": "MVCP1",
+      "aliases": [
+        "Brand"
+      ],
+      "attributes": [
+        "brand_id",
+        "name",
+        "positioning_tier"
+      ]
+    },
+    {
+      "id": "T1",
+      "group": "supplychain",
+      "groups": [
+        "supplychain"
+      ],
+      "description": "Garment supplier tier (T1) — cut-make-trim / finished garment factory.",
+      "mvcp": "MVCP1",
+      "attributes": [
+        "Garment Supplier"
+      ]
+    },
+    {
+      "id": "T2",
+      "group": "supplychain",
+      "groups": [
+        "supplychain"
+      ],
+      "description": "Fabric supplier tier (T2) — knitting, weaving, dyeing, finishing.",
+      "mvcp": "MVCP1",
+      "attributes": [
+        "Fabric Supplier"
+      ]
+    },
+    {
+      "id": "T3",
+      "group": "supplychain",
+      "groups": [
+        "supplychain"
+      ],
+      "description": "Yarn supplier tier (T3) — spinning mill converting fibre to yarn.",
+      "mvcp": "MVCP1",
+      "attributes": [
+        "Yarn Supplier"
+      ]
+    },
+    {
+      "id": "T4",
+      "group": "supplychain",
+      "groups": [
+        "supplychain"
+      ],
+      "description": "Raw materials tier (T4) — natural (e.g. cotton) or synthetic feedstock (e.g. oil derivatives).",
+      "mvcp": "MVCP1",
+      "attributes": [
+        "Raw Materials",
+        "Cotton",
+        "Oil Derivatives"
+      ]
+    },
+    {
+      "id": "Market",
+      "group": "organization",
+      "groups": [
+        "organization"
+      ],
+      "description": "Destination market (country + DC). Demand sink for finished goods. T0 supplies_to Market.",
+      "mvcp": "MVCP1",
+      "key": "market_id",
+      "attributes": [
+        "market_id",
+        "country_code",
+        "dc_location",
+        "currency"
+      ]
+    },
+    {
+      "id": "GarmentSupplier",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Tier-1 garment factory. The primary agent the optimiser allocates orders to.",
+      "mvcp": "MVCP1",
+      "key": "supplier_id",
+      "aliases": [
+        "Garment Supplier"
+      ],
+      "attributes": [
+        "supplier_id",
+        "name",
+        "country_code",
+        "is_dummy",
+        "vendor_direction",
+        "certifications"
+      ]
+    },
+    {
+      "id": "FabricMill",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Tier-2 fabric mill / T2 fabric supplier. Knits / weaves / dyes fabric.",
+      "mvcp": "MVCP1",
+      "key": "mill_id",
+      "aliases": [
+        "Fabric Mill",
+        "Fabric Supplier"
+      ],
+      "attributes": [
+        "mill_id",
+        "country_code",
+        "process_types",
+        "capacity"
+      ]
+    },
+    {
+      "id": "YarnSupplier",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Tier-3 spinning mill that converts fibre into yarn.",
+      "mvcp": "MVCP1",
+      "key": "yarn_supplier_id",
+      "aliases": [
+        "Spinning Mill"
+      ],
+      "attributes": [
+        "yarn_supplier_id",
+        "country_code",
+        "fibre_capabilities"
+      ]
+    },
+    {
+      "id": "CommoditySupplier",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Tier-4 commodity supplier — parent type for natural-fibre and synthetic-feedstock origins.",
+      "mvcp": "MVCP1",
+      "key": "provider_id",
+      "attributes": [
+        "provider_id",
+        "country_code",
+        "commodity"
+      ]
+    },
+    {
+      "id": "CottonFibreSupplier",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Subtype of CommoditySupplier. Tier-4 cotton/natural-fibre origin; Farm is an attribute of the supplier, not a separate entity.",
+      "mvcp": "MVCP1",
+      "key": "provider_id",
+      "attributes": [
+        "provider_id",
+        "country_code",
+        "Farm",
+        "fibre_type"
+      ],
+      "subtype_of": "CommoditySupplier"
+    },
+    {
+      "id": "OilDerivativeSupplier",
+      "group": "supplier",
+      "groups": [
+        "supplier"
+      ],
+      "description": "Subtype of CommoditySupplier. Tier-4 raw-material supplier for synthetic feedstock (oil derivatives → polyester, nylon, etc.).",
+      "mvcp": "MVCP1",
+      "key": "provider_id",
+      "attributes": [
+        "provider_id",
+        "country_code",
+        "commodity",
+        "feedstock_type"
+      ],
+      "subtype_of": "CommoditySupplier"
+    },
+    {
+      "id": "Commodity",
+      "group": "material",
+      "groups": [
+        "material"
+      ],
+      "description": "Raw commodity / fibre input produced at T4; transformed into yarn.",
+      "mvcp": "MVCP1",
+      "key": "commodity_id",
+      "attributes": [
+        "commodity_id",
+        "type",
+        "grade"
+      ]
+    },
+    {
+      "id": "Yarn",
+      "group": "material",
+      "groups": [
+        "material"
+      ],
+      "description": "Yarn produced at T3; spun from commodity and transformed into fabric.",
+      "mvcp": "MVCP1",
+      "key": "yarn_id",
+      "attributes": [
+        "yarn_id",
+        "count",
+        "fibre_composition",
+        "ply"
+      ]
+    },
+    {
+      "id": "Fabric",
+      "group": "material",
+      "groups": [
+        "material"
+      ],
+      "description": "Fabric produced at T2; knitted/woven from yarn and transformed into garment.",
+      "mvcp": "MVCP1",
+      "key": "fabric_id",
+      "attributes": [
+        "fabric_id",
+        "construction",
+        "gsm",
+        "width",
+        "fibre_composition"
+      ]
+    },
+    {
+      "id": "Garment",
+      "group": "material",
+      "groups": [
+        "material",
+        "product"
+      ],
+      "description": "Finished garment produced at T1; type of SKU in the product tree.",
+      "mvcp": "MVCP1",
+      "key": "garment_id",
+      "attributes": [
+        "garment_id",
+        "style_id",
+        "construction"
+      ]
+    },
+    {
+      "id": "SKU",
+      "group": "product",
+      "groups": [
+        "product"
+      ],
+      "description": "Style × color × size — atomic stock-keeping unit. Child of Style.",
+      "mvcp": "MVCP1",
+      "key": "sku_id",
+      "attributes": [
+        "sku_id",
+        "style_id",
+        "colorway_id",
+        "size_code",
+        "barcode"
+      ]
+    },
+    {
+      "id": "Style",
+      "group": "product",
+      "groups": [
+        "product"
+      ],
+      "description": "SKU-level garment / soft-goods style. Anchors product lifecycle, cost, allocation.",
+      "mvcp": "MVCP1",
+      "key": "style_id",
+      "attributes": [
+        "style_id",
+        "category_id",
+        "season",
+        "hs_code",
+        "fibre_composition",
+        "fob_target",
+        "ddp_target"
+      ]
+    },
+    {
+      "id": "ProductType",
+      "group": "product",
+      "groups": [
+        "product"
+      ],
+      "description": "Product-type grouping above Style in the merch taxonomy.",
+      "mvcp": "MVCP1",
+      "key": "producttype_id",
+      "attributes": [
+        "producttype_id",
+        "name"
+      ]
+    },
+    {
+      "id": "ProductCategory",
+      "group": "product",
+      "groups": [
+        "product"
+      ],
+      "description": "Top-of-tree merch category in the customer's product taxonomy.",
+      "mvcp": "MVCP1",
+      "key": "category_id",
+      "attributes": [
+        "category_id",
+        "name",
+        "parent_category_id"
+      ]
+    },
+    {
+      "id": "AcuteDisruption",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "Parent class for sudden, dated supply-chain disruptions (Pillar C). Subclasses name the cause; impact is carried by impacts edges onto existing nodes and KPIs.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "horizon",
+        "mechanisms"
+      ]
+    },
+    {
+      "id": "NaturalHazard",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C1. Flood, cyclone, drought, heat, earthquake, and related natural hazards.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "HealthOutbreak",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C2. Epidemic, lockdown, or crop pest that stops factories, ports, or fibre supply.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "ConflictMaritime",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C3. Conflict, shipping attacks, or chokepoint closure that divert ocean freight and move oil and logistics cost.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "CivilUnrest",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C4. Protest, curfew, or internet shutdown that stops garment production and shipments.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "LabourAction",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C5. Factory, port, or trucker strike, or a wage-protest stoppage.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "LogisticsFailure",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C6. Canal blockage, port outage, congestion, or carrier failure. Lands on Logistics; no separate port or lane node.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "UtilityShortage",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C7. Power, gas, diesel, or water rationing that stops mills. Distinct from a utility price change.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "IndustrialIncident",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C8. Fire, collapse, feedstock-plant outage, or cluster environmental shutdown.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "CyberOutage",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C9. Ransomware, platform outage, or communications shutdown at brand, supplier, or logistics.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "FinancialShock",
+      "group": "acute_disruption",
+      "groups": [
+        "acute_disruption"
+      ],
+      "description": "C10. Supplier or buyer insolvency, LC freeze, or forex shock. No separate bank node.",
+      "mvcp": "MVCP1",
+      "key": "disruption_id",
+      "attributes": [
+        "disruption_id",
+        "cause_code",
+        "horizon",
+        "mechanisms",
+        "client_impact",
+        "country_code"
+      ]
+    },
+    {
+      "id": "ProductLeadTime",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "lead_time_kpi"
+      ],
+      "description": "Production lead time at the garment tier (factory make time). T1 maps_to this KPI.",
+      "mvcp": "MVCP1",
+      "key": "product_lead_time_id",
+      "attributes": [
+        "product_lead_time_id",
+        "unit",
+        "baseline_ref"
+      ]
+    },
+    {
+      "id": "ShippingLeadTime",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "lead_time_kpi"
+      ],
+      "description": "Transit lead time for freight. Logistics maps_to this KPI. Port and lane delays land here via Logistics.",
+      "mvcp": "MVCP1",
+      "key": "shipping_lead_time_id",
+      "attributes": [
+        "shipping_lead_time_id",
+        "unit",
+        "baseline_ref"
+      ]
+    },
+    {
+      "id": "UsableCapacity",
+      "group": "kpi",
+      "groups": [
+        "kpi",
+        "capacity_kpi"
+      ],
+      "description": "Share of normal production or lane capacity still usable after a disruption. T1 maps_to this KPI.",
+      "mvcp": "MVCP1",
+      "key": "usable_capacity_id",
+      "attributes": [
+        "usable_capacity_id",
+        "unit",
+        "baseline_ref"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "T4",
+      "to": "T3",
+      "verb": "supplies_to",
+      "card": "N:1",
+      "note": "Tier spine: raw materials → yarn",
+      "concerns": [
+        "lead_time"
+      ]
+    },
+    {
+      "from": "T3",
+      "to": "T2",
+      "verb": "supplies_to",
+      "card": "N:1",
+      "note": "Tier spine: yarn → fabric",
+      "concerns": [
+        "lead_time"
+      ]
+    },
+    {
+      "from": "T2",
+      "to": "T1",
+      "verb": "supplies_to",
+      "card": "N:1",
+      "note": "Tier spine: fabric → garment",
+      "concerns": [
+        "lead_time"
+      ]
+    },
+    {
+      "from": "T1",
+      "to": "T0",
+      "verb": "supplies_to",
+      "card": "N:1",
+      "note": "Tier spine: garment → brand (T0)",
+      "concerns": [
+        "lead_time"
+      ]
+    },
+    {
+      "from": "T0",
+      "to": "Market",
+      "verb": "supplies_to",
+      "card": "N:N",
+      "note": "Tier spine terminus: T0 supplies finished goods to Market. T0 does not maps_to Market.",
+      "concerns": [
+        "lead_time"
+      ]
+    },
+    {
+      "from": "T1",
+      "to": "GarmentSupplier",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T1 ↔ GarmentSupplier"
+    },
+    {
+      "from": "T2",
+      "to": "FabricMill",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T2 ↔ FabricMill"
+    },
+    {
+      "from": "T3",
+      "to": "YarnSupplier",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T3 ↔ YarnSupplier"
+    },
+    {
+      "from": "T4",
+      "to": "CommoditySupplier",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T4 ↔ CommoditySupplier"
+    },
+    {
+      "from": "T4",
+      "to": "CommodityCost",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T4 ↔ CommodityCost"
+    },
+    {
+      "from": "T3",
+      "to": "YarnCost",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T3 ↔ YarnCost"
+    },
+    {
+      "from": "T2",
+      "to": "FabricCost",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T2 ↔ FabricCost"
+    },
+    {
+      "from": "T1",
+      "to": "FOB",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T1 ↔ FOB"
+    },
+    {
+      "from": "T0",
+      "to": "DDP",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Tier spine T0 ↔ DDP. Brand is an alias on T0, not a maps_to target."
+    },
+    {
+      "from": "CommodityCost",
+      "to": "YarnCost",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Cost meronomy: commodity → yarn"
+    },
+    {
+      "from": "YarnCost",
+      "to": "FabricCost",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Cost meronomy: yarn → fabric"
+    },
+    {
+      "from": "FabricCost",
+      "to": "FOB",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Cost meronomy: fabric → FOB"
+    },
+    {
+      "from": "FOB",
+      "to": "DDP",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Cost meronomy: FOB → DDP"
+    },
+    {
+      "from": "Tariffs",
+      "to": "DDP",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Tariffs roll into DDP"
+    },
+    {
+      "from": "Duties",
+      "to": "DDP",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Duties roll into DDP"
+    },
+    {
+      "from": "Logistics",
+      "to": "DDP",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Logistics roll into DDP"
+    },
+    {
+      "from": "LabourCost",
+      "to": "FOB",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "LabourCost is a multi-parent driver of FOB"
+    },
+    {
+      "from": "LabourCost",
+      "to": "FabricCost",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "LabourCost is a multi-parent driver of FabricCost"
+    },
+    {
+      "from": "ProcessingCost",
+      "to": "FOB",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "ProcessingCost fans out to FOB"
+    },
+    {
+      "from": "ProcessingCost",
+      "to": "FabricCost",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "ProcessingCost fans out to FabricCost"
+    },
+    {
+      "from": "ProcessingCost",
+      "to": "YarnCost",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "ProcessingCost fans out to YarnCost"
+    },
+    {
+      "from": "ProcessingCost",
+      "to": "CommodityCost",
+      "verb": "part_of",
+      "card": "N:N",
+      "note": "ProcessingCost fans out to CommodityCost"
+    },
+    {
+      "from": "SKU",
+      "to": "Style",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Product meronomy: SKU → Style"
+    },
+    {
+      "from": "Style",
+      "to": "ProductType",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Product meronomy: Style → ProductType"
+    },
+    {
+      "from": "ProductType",
+      "to": "ProductCategory",
+      "verb": "part_of",
+      "card": "N:1",
+      "note": "Product meronomy: ProductType → ProductCategory"
+    },
+    {
+      "from": "Wages",
+      "to": "LabourCost",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Wage rates drive LabourCost"
+    },
+    {
+      "from": "Utilities",
+      "to": "ProcessingCost",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Utilities drive ProcessingCost"
+    },
+    {
+      "from": "OilDerivatives",
+      "to": "CommodityIndex",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Oil-derivative feedstock moves the commodity index"
+    },
+    {
+      "from": "CottonFibre",
+      "to": "CommodityIndex",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Cotton fibre moves the commodity index"
+    },
+    {
+      "from": "CommodityIndex",
+      "to": "CommodityCost",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Commodity index prices CommodityCost"
+    },
+    {
+      "from": "Oil",
+      "to": "Brent",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Crude oil price moves Brent"
+    },
+    {
+      "from": "Oil",
+      "to": "WTI",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Crude oil price moves WTI"
+    },
+    {
+      "from": "Oil",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:1",
+      "note": "Crude oil price moves logistics cost"
+    },
+    {
+      "from": "Electricity",
+      "to": "Utilities",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "Water",
+      "to": "Utilities",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "Chemicals",
+      "to": "Utilities",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "Energy",
+      "to": "Utilities",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "Brent",
+      "to": "OilDerivatives",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "WTI",
+      "to": "OilDerivatives",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "SyntheticFibres",
+      "to": "OilDerivatives",
+      "verb": "type_of",
+      "card": "N:1",
+      "note": "Polyester/nylon/elastane are oil-derivative fibre types"
+    },
+    {
+      "from": "SyntheticFibres",
+      "to": "Commodity",
+      "verb": "type_of",
+      "card": "N:1",
+      "note": "Synthetic fibres are a commodity type in the material transform"
+    },
+    {
+      "from": "Garment",
+      "to": "SKU",
+      "verb": "type_of",
+      "card": "N:1",
+      "note": "Finished garment specialises SKU"
+    },
+    {
+      "from": "Commodity",
+      "to": "Yarn",
+      "verb": "transformed_into",
+      "card": "N:1",
+      "note": "Material transform: commodity → yarn"
+    },
+    {
+      "from": "Yarn",
+      "to": "Fabric",
+      "verb": "transformed_into",
+      "card": "N:1",
+      "note": "Material transform: yarn → fabric"
+    },
+    {
+      "from": "Fabric",
+      "to": "Garment",
+      "verb": "transformed_into",
+      "card": "N:1",
+      "note": "Material transform: fabric → garment"
+    },
+    {
+      "from": "T4",
+      "to": "Commodity",
+      "verb": "produces",
+      "card": "N:N",
+      "note": "T4 produces commodity / raw material"
+    },
+    {
+      "from": "T3",
+      "to": "Yarn",
+      "verb": "produces",
+      "card": "N:N",
+      "note": "T3 produces yarn"
+    },
+    {
+      "from": "T2",
+      "to": "Fabric",
+      "verb": "produces",
+      "card": "N:N",
+      "note": "T2 produces fabric"
+    },
+    {
+      "from": "T1",
+      "to": "Garment",
+      "verb": "produces",
+      "card": "N:N",
+      "note": "T1 produces garment"
+    },
+    {
+      "from": "CommoditySupplier",
+      "to": "Commodity",
+      "verb": "produces",
+      "card": "N:N",
+      "note": "CommoditySupplier produces commodity"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "ConflictMaritime",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "LabourAction",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "LogisticsFailure",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "CyberOutage",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "FinancialShock",
+      "to": "AcuteDisruption",
+      "verb": "type_of",
+      "card": "N:1"
+    },
+    {
+      "from": "T1",
+      "to": "ProductLeadTime",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Garment tier maps to production lead time"
+    },
+    {
+      "from": "T1",
+      "to": "UsableCapacity",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Garment tier maps to usable capacity"
+    },
+    {
+      "from": "Logistics",
+      "to": "ShippingLeadTime",
+      "verb": "maps_to",
+      "card": "1:1",
+      "note": "Logistics maps to shipping lead time"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "CottonFibre",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["cost", "quality"],
+      "note": "Crop flood or drought hits fibre supply and quality"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time"],
+      "note": "Factory flood, cyclone, or quake stops garment lines"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "T3",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"],
+      "note": "Spinning capacity lost when fibre or mill sites are hit"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "Utilities",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"],
+      "note": "Cyclone or heat rationing cuts power and gas"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "cost"],
+      "note": "Flooded roads or canal drought slow freight"
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "NaturalHazard",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time"],
+      "note": "Lockdown closes or bubbles garment factories"
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "capacity"],
+      "note": "Origin-port lockdown slows freight"
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "Market",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"],
+      "note": "Destination outbreak can cancel orders; not a new pillar"
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "HealthOutbreak",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "ConflictMaritime",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "cost", "capacity"],
+      "note": "Diversion and surcharges. Port and canal are not separate nodes."
+    },
+    {
+      "from": "ConflictMaritime",
+      "to": "Oil",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["cost"],
+      "note": "Chokepoint conflict moves crude; Oil already impacts Brent, WTI, and Logistics"
+    },
+    {
+      "from": "ConflictMaritime",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "ConflictMaritime",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time"],
+      "note": "Curfew stops garment factories"
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "capacity"],
+      "note": "Shipments to port stop under curfew"
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "CivilUnrest",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "LabourAction",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"],
+      "note": "Wage protest or factory strike stops lines"
+    },
+    {
+      "from": "LabourAction",
+      "to": "Wages",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["cost"],
+      "note": "Settlement steps up wages; Wages already impacts LabourCost"
+    },
+    {
+      "from": "LabourAction",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"],
+      "note": "Port or trucker strike"
+    },
+    {
+      "from": "LabourAction",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "LabourAction",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "LabourAction",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "LogisticsFailure",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "capacity", "cost"],
+      "note": "Blockage, congestion, or carrier failure"
+    },
+    {
+      "from": "LogisticsFailure",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "LogisticsFailure",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "Utilities",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"],
+      "note": "Rationing, not a price change"
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "Energy",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "Water",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "T2",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time"],
+      "note": "Dyeing and finishing stop when gas or power is cut"
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "T3",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "UtilityShortage",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "continuity"],
+      "note": "Fire or collapse at a garment site"
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "T2",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time", "cost"],
+      "note": "Dyehouse cluster shutdown"
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "T3",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity", "lead_time"]
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "OilDerivatives",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["cost"],
+      "note": "Feedstock plant outage; OilDerivatives already impacts CommodityIndex"
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"]
+    },
+    {
+      "from": "IndustrialIncident",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "CyberOutage",
+      "to": "Market",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "CyberOutage",
+      "to": "Logistics",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time", "cost"]
+    },
+    {
+      "from": "CyberOutage",
+      "to": "T1",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "CyberOutage",
+      "to": "ShippingLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "CyberOutage",
+      "to": "ProductLeadTime",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["lead_time"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "GarmentSupplier",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "YarnSupplier",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "FabricMill",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "CommoditySupplier",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "Market",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["continuity"]
+    },
+    {
+      "from": "FinancialShock",
+      "to": "UsableCapacity",
+      "verb": "impacts",
+      "card": "N:N",
+      "concerns": ["capacity"],
+      "note": "Insolvency removes usable capacity; eligibility stays a concern, not a KPI"
+    }
+  ],
+  "verb_registry": [
+    {
+      "verb": "impacts",
+      "family": "link",
+      "default_card": "N:1",
+      "description": "Cost driver or index changes a downstream cost or index value. Examples: Wages → LabourCost; CommodityIndex → CommodityCost."
+    },
+    {
+      "verb": "maps_to",
+      "family": "spine_map",
+      "default_card": "1:1",
+      "description": "Supply-chain tier node maps to a canonical entity type (supplier or cost KPI) in the ontology. T0 maps_to DDP, not Market.",
+      "aliases": [
+        "maps_to_entity",
+        "tier_maps_to",
+        "same_as"
+      ]
+    },
+    {
+      "verb": "part_of",
+      "family": "meronomy",
+      "default_card": "N:1",
+      "description": "Child-to-parent meronomy for cost rollup and product taxonomy. Examples: FOB → DDP; SKU → Style."
+    },
+    {
+      "verb": "produces",
+      "family": "flow",
+      "default_card": "N:N",
+      "description": "Tier or supplier produces a material. Examples: T4 → Commodity; CommoditySupplier → Commodity."
+    },
+    {
+      "verb": "subtype_of",
+      "family": "type_hierarchy",
+      "storage": "entity_field",
+      "graph_rel": "SUBTYPE_OF",
+      "default_card": "N:1",
+      "aliases": [
+        "is_a",
+        "kind_of",
+        "subclass_of"
+      ],
+      "description": "Type hierarchy: child entity type specialises parent type. Stored on entity.subtype_of, projected as :SUBTYPE_OF. Not an ONTOLOGY_LINK."
+    },
+    {
+      "verb": "supplies_to",
+      "family": "flow",
+      "default_card": "N:1",
+      "description": "Tier supplies product or service to the next downstream tier. Spine: T4→T3→T2→T1→T0→Market.",
+      "aliases": [
+        "supply_to"
+      ]
+    },
+    {
+      "verb": "transformed_into",
+      "family": "flow",
+      "default_card": "N:1",
+      "description": "Material conversion along the chain. Commodity → Yarn → Fabric → Garment."
+    },
+    {
+      "verb": "type_of",
+      "family": "taxonomy",
+      "default_card": "N:1",
+      "description": "Instance or kind specialises a parent type as an ONTOLOGY_LINK (not entity.subtype_of). Examples: Electricity → Utilities; Garment → SKU."
+    }
+  ],
+  "concept_registry": [
+    {
+      "id": "lead_time",
+      "label": "Lead Time",
+      "description": "Conceptual elapsed time between supply-chain tier handoffs. Compounds along the tier spine (T4→T3→T2→T1→T0→Market). Agents use this to reason about cumulative delay, OTIF risk, and season-window feasibility — numeric values live in transactional data and KPI snapshots, not in the ontology kernel.",
+      "kpi_module": "Lead Time",
+      "scope": {
+        "entities": [
+          "T0",
+          "T1",
+          "T2",
+          "T3",
+          "T4",
+          "Market"
+        ],
+        "edges": [
+          {
+            "from": "T4",
+            "to": "T3",
+            "verb": "supplies_to"
+          },
+          {
+            "from": "T3",
+            "to": "T2",
+            "verb": "supplies_to"
+          },
+          {
+            "from": "T2",
+            "to": "T1",
+            "verb": "supplies_to"
+          },
+          {
+            "from": "T1",
+            "to": "T0",
+            "verb": "supplies_to"
+          },
+          {
+            "from": "T0",
+            "to": "Market",
+            "verb": "supplies_to"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost_decomposition",
+      "label": "Cost Decomposition",
+      "description": "Any tier cost comprises labour, processing, and additive landed-cost elements (tariffs, duties, logistics). Numeric values live in cost sheets; this concept scopes the meronomy CommodityCost→YarnCost→FabricCost→FOB→DDP.",
+      "kpi_module": "Cost Bridge",
+      "scope": {
+        "entities": [
+          "CommodityCost",
+          "YarnCost",
+          "FabricCost",
+          "FOB",
+          "DDP",
+          "LabourCost",
+          "ProcessingCost",
+          "Tariffs",
+          "Duties",
+          "Logistics"
+        ],
+        "edges": [
+          {
+            "from": "CommodityCost",
+            "to": "YarnCost",
+            "verb": "part_of"
+          },
+          {
+            "from": "YarnCost",
+            "to": "FabricCost",
+            "verb": "part_of"
+          },
+          {
+            "from": "FabricCost",
+            "to": "FOB",
+            "verb": "part_of"
+          },
+          {
+            "from": "FOB",
+            "to": "DDP",
+            "verb": "part_of"
+          }
+        ]
+      }
+    }
+  ],
+  "cost_components": [],
+  "cost_edges": [],
+  "taxonomies": {}
+}
