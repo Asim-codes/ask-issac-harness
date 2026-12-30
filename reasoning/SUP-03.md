@@ -1,3 +1,11 @@
+---
+id: SUP-03
+sources:
+  - 02_Supplier_Matrix.xlsx
+weights:
+  - none
+---
+
 Question: Which facilities are missing capacity, capability or country?
 
 S · Supplier Directory · Data provenance & coverage · Risk Analyst · Single-module · Verdict: Answer · Bank: Answer

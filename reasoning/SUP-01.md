@@ -1,3 +1,11 @@
+---
+id: SUP-01
+sources:
+  - 02_Supplier_Matrix.xlsx
+weights:
+  - none
+---
+
 Question: Who can make jeans in Vietnam, and what capacity do they have?
 
 S · Supplier Directory · Filter & drill-down · Sourcing Mgr · Single-module · Verdict: Answer · Bank: Answer

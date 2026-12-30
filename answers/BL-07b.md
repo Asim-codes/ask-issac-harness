@@ -1,6 +1,15 @@
+---
+id: BL-07b
+sources:
+  - 05_Duty_Benchmarks.xlsx
+  - 06_Benchmarks_Efficiency_Wages.xlsx
+weights:
+  - none
+---
+
 Question: How current are the benchmarks used for the FY2026 FW baseline?
 
-No benchmark is past a freshness limit.
+No freshness limit is loaded, so no benchmark is marked as out of date.
 
 | Benchmark | Last updated | Cadence |
 | --- | --- | --- |

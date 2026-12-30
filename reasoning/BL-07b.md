@@ -1,8 +1,17 @@
+---
+id: BL-07b
+sources:
+  - 05_Duty_Benchmarks.xlsx
+  - 06_Benchmarks_Efficiency_Wages.xlsx
+weights:
+  - none
+---
+
 Question: How current are the benchmarks used for the FY2026 FW baseline?
 
 S · Benchmarks · Data provenance & coverage · Risk Analyst · Single-module · Verdict: Answer · Bank: Answer
 
-The rule book has no freshness-limit rule, so no benchmark is flagged against one.
+No freshness limit is loaded, so no benchmark is marked as out of date.
 
 | Benchmark | What it is | Reference year | Last updated | Cadence |
 | --- | --- | --- | --- | --- |
@@ -20,4 +29,3 @@ Duty file version note: Scenario: Clean reference case. Small steady inflation, 
 
 - 06_Benchmarks_Efficiency_Wages.xlsx sheet benchmark-metadata.
 - 05_Duty_Benchmarks.xlsx sheet VERSION.
-- 10_Rule_Book.xlsx Rules has R01–R07 and no freshness rule.

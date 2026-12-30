@@ -1,3 +1,11 @@
+---
+id: SUP-03
+sources:
+  - 02_Supplier_Matrix.xlsx
+weights:
+  - none
+---
+
 Question: Which facilities are missing capacity, capability or country?
 
 No facility is missing capacity, capability, or country.

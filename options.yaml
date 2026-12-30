@@ -1,0 +1,70 @@
+# Closed lists for answer and reasoning file headers.
+# If a value is not in this file, it is not allowed.
+# Percentages live here only. Files pick a weight-set ID.
+
+sources:
+  - 01_Baseline_FY2026.xlsx
+  - 02_Supplier_Matrix.xlsx
+  - 03_Capability_Matrix.xlsx
+  - 04_Capability_Matrix_L4.xlsx
+  - 05_Duty_Benchmarks.xlsx          # rebaselining only
+  - 06_Benchmarks_Efficiency_Wages.xlsx
+  - 07_Product_Taxonomy.xlsx
+  - 08_FOB_CMT_The_Harness_Co.xlsx
+  - 08_FOB_CMT_Weave_Active.xlsx
+  - 08_FOB_CMT_Weave_Core.xlsx
+  - 08_FOB_CMT_Weave_Denim_Co.xlsx
+  - 09_Tariff_Benchmarks.xlsx        # rebaselining only
+  - 11_Client_Duty_Data.xlsx
+  - supplier_2_weights.csv
+  - supplier_3_raw_data.csv
+  - country_risk_2_weights.csv
+  - country_risk_3_raw_data.csv
+  - cotton-pricing-weekly.xlsx       # commodities/
+  - crude-oil-pricing-weekly.xlsx    # commodities/
+  - polyester-pta-price-weekly.xlsx  # commodities/
+  - polyester-MEG-price-weekly.xlsx  # commodities/
+
+weights:
+  none: {}
+  supplier-score:
+    dimensions:
+      Business: 35%
+      Quality: 35%
+      Impact: 30%
+    Business:
+      On-Time Delivery: 35%
+      Price: 25%
+      Lead Time: 20%
+      Booking Timeliness: 5%
+      Document Submission Timeliness: 5%
+      Capacity Management: 5%
+      Partnership/Flexibility: 5%
+    Quality:
+      Quality: 80%
+      Digital RFT: 20%
+    Impact:
+      Sustainability: 50%
+      G-Citz: 25%
+      Transparency & Traceability: 25%   # uploaded, not counted
+    also: facility weighting from 01_Baseline_FY2026.xlsx units
+  country-risk:
+    dimensions:
+      Geopolitical: 35%
+      Economic: 35%
+      Climate: 30%
+    Geopolitical:
+      Conflict and security risk: 25%
+      Trade policy uncertainty: 25%
+      Political stability: 25%
+      Rule of law: 25%
+    Economic:
+      External debt: 25%
+      FX volatility: 25%
+      GDP growth stability: 25%
+      Inflation rate: 25%
+    Climate:
+      Physical climate risk: 100%
+  cogs-rates:
+    commission: 8.5% of FOB
+    loading: 1.25% of FOB
